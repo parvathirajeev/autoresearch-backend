@@ -8,9 +8,10 @@ RUN addgroup --system appgroup && adduser --system --group appuser
 WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY app/ ./app/
-RUN chown -R appuser:appgroup /app
+COPY start.sh ./start.sh
+RUN chmod +x start.sh && chown -R appuser:appgroup /app
 USER appuser
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+HEALTHCHECK --interval=10s --timeout=5s --retries=5 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:${PORT:-8000}/health')"
+CMD ["sh", "start.sh"]
